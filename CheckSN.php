@@ -1,17 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function GSMCodePro_env(string $name, string $default): string
-{
-    $value = getenv($name);
-    return $value === false || $value === '' ? $default : $value;
-}
-
-define('GSMCodePro_DB_HOST', GSMCodePro_env('GSMCodePro_DB_HOST', 'localhost'));
-define('GSMCodePro_DB_NAME', GSMCodePro_env('GSMCodePro_DB_NAME', ''));
-define('GSMCodePro_DB_USER', GSMCodePro_env('GSMCodePro_DB_USER', ''));
-define('GSMCodePro_DB_PASS', GSMCodePro_env('GSMCodePro_DB_PASS', ''));
-define('GSMCodePro_DB_CHARSET', 'utf8mb4');
+require_once __DIR__ . '/gsmcodepro_db.php';
 
 function GSMCodePro_respond(string $message, int $statusCode = 200): void
 {
@@ -61,24 +51,7 @@ $variants = array_values(array_unique([
 ]));
 
 try {
-    $dsn = sprintf(
-        'mysql:host=%s;dbname=%s;charset=%s',
-        GSMCodePro_DB_HOST,
-        GSMCodePro_DB_NAME,
-        GSMCodePro_DB_CHARSET
-    );
-
-    $pdo = new PDO(
-        $dsn,
-        GSMCodePro_DB_USER,
-        GSMCodePro_DB_PASS,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-            PDO::ATTR_TIMEOUT => 5,
-        ]
-    );
+    $pdo = GSMCodePro_db();
 
     $placeholders = implode(',', array_fill(0, count($variants), '?'));
 
